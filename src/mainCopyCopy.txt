@@ -1,0 +1,98 @@
+import "./style.css";
+
+const app = document.querySelector("#app");
+let board = [];
+let joueurActuel = "";
+
+function initialiserBoard() {
+  return [
+    ["", "", ""],
+    ["", "", ""],
+    ["", "", ""],
+  ];
+}
+
+function choisirPremierJoueur() {
+  return Math.random() < 0.5 ? "X" : "O";
+}
+
+function afficherBoard(board) {
+  const jeu = document.querySelector("#jeu");
+  jeu.innerHTML = `
+    <div class="board-grid">
+      <div class="case" data-row="0" data-col="0">
+        ${board[0][0]}
+      </div>
+      <div class="case" data-row="0" data-col="1">
+        ${board[0][1]}
+      </div>
+      <div class="case" data-row="0" data-col="2">
+        ${board[0][2]}
+      </div>
+      <div class="case" data-row="1" data-col="0">
+        ${board[1][0]}
+      </div>
+      <div class="case" data-row="1" data-col="1">
+        ${board[1][1]}
+      </div>
+      <div class="case" data-row="1" data-col="2">
+        ${board[1][2]}
+      </div>
+      <div class="case" data-row="2" data-col="0">
+        ${board[2][0]}
+      </div>
+      <div class="case" data-row="2" data-col="1">
+        ${board[2][1]}
+      </div>
+      <div class="case" data-row="2" data-col="2">
+        ${board[2][2]}
+      </div>
+    </div>
+  `;
+}
+
+function joueurSuivant() {
+  joueurActuel = joueurActuel === "X" ? "O" : "X";
+}
+
+function ajouterHandlerAuxCases() {
+  const cases = document.querySelectorAll(".case");
+
+  for (let index = 0; index < cases.length; index++) {
+    const uneCase = cases[index];
+    uneCase.addEventListener("click", (event) => {
+      const row = event.currentTarget.getAttribute("data-row");
+      const col = event.currentTarget.getAttribute("data-col");
+
+      if (board[row][col] === "") {
+        board[row][col] = joueurActuel;
+        afficherBoard(board);
+        ajouterHandlerAuxCases();
+        joueurSuivant();
+      }
+    });
+  }
+}
+
+app.innerHTML = `
+  <h1>Morpion</h1>
+  <div id="jeu"></div>
+  <div>
+    <button id="recommencer">Recommencer</button>
+  </div>
+`;
+
+function demmarerJeu() {
+  board = initialiserBoard();
+  joueurActuel = choisirPremierJoueur();
+  afficherBoard(board);
+  ajouterHandlerAuxCases();
+}
+
+const boutonRecommencer = document.querySelector("#recommencer");
+boutonRecommencer.addEventListener("click", () => {
+  demmarerJeu();
+});
+
+// lancement du programme
+demmarerJeu();
